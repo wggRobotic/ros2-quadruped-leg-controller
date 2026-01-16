@@ -1,0 +1,7 @@
+<library path="leg_controller">
+  <class name="leg_controller/LegController"
+         type="leg_controller::LegController"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>Custom quadruped leg controller implementing ros2_control ControllerInterface.</description>
+  </class>
+</library>

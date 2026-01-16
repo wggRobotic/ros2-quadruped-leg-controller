@@ -1,18 +1,37 @@
 <?xml version="1.0"?>
-<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>quadruped_leg_controller</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>Leg controller for quadruped robot</description>
   <maintainer email="wagneraron@outlook.de">corvus</maintainer>
-  <license>TODO: License declaration</license>
+  <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
-  <test_depend>ament_lint_auto</test_depend>
-  <test_depend>ament_lint_common</test_depend>
-
+  <!-- ROS2 core dependencies -->
+  <build_depend>rclcpp</build_depend>
+  <build_depend>controller_interface</build_depend>
+  <build_depend>hardware_interface</build_depend>
+  <build_depend>realtime_tools</build_depend>
+  <build_depend>geometry_msgs</build_depend>
+  <build_depend>std_msgs</build_depend>
+  <build_depend>pluginlib</build_depend>
+  
+  <exec_depend>rclcpp</exec_depend>
+  <exec_depend>controller_interface</exec_depend>
+  <exec_depend>hardware_interface</exec_depend>
+  <exec_depend>realtime_tools</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>quadruped_interfaces</exec_depend>
+  <exec_depend>pluginlib</exec_depend>
+  
+  <!-- Eigen via ROS CMake module -->
+  <buildtool_depend>eigen3_cmake_module</buildtool_depend>
+  
   <export>
     <build_type>ament_cmake</build_type>
+    <controller_interface plugin="${prefix}/leg_controller_plugins.xml" />
   </export>
 </package>

@@ -1,0 +1,24 @@
+# leg_controller.yaml (config file)
+leg_controller:
+  ros__parameters:
+    # Natural frequency for impedance control (Hz)
+    natural_frequency: 20.0
+    
+    # Friction coefficient for force limits
+    friction_coefficient: 0.8
+    
+    # Leg kinematics
+    front_hip_offset: [0.3, 0.2, 0.0]
+    rear_hip_offset: [-0.3, 0.2, 0.0]
+    upper_leg_length: 0.2
+    lower_leg_length: 0.2
+    
+    # Control gains (base values, will be scaled)
+    swing_kp: [3000.0, 3000.0, 3000.0]
+    swing_kd: [30.0, 30.0, 30.0]
+    
+    # Torque limits (Nm)
+    torque_limits: [250.0, 250.0, 250.0]
+    
+    # Update rate should match controller manager (typically 1000 Hz)
+    update_rate: 1000
