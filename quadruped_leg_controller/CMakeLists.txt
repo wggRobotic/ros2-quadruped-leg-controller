@@ -16,6 +16,7 @@ find_package(hardware_interface REQUIRED)
 find_package(realtime_tools REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
+find_package(trajectory_msgs REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 find_package(pluginlib REQUIRED)
@@ -43,6 +44,7 @@ ament_target_dependencies(leg_controller
   realtime_tools
   geometry_msgs
   std_msgs
+  trajectory_msgs
   pluginlib
   quadruped_interfaces
 )
@@ -79,7 +81,9 @@ ament_export_dependencies(
   realtime_tools
   geometry_msgs
   std_msgs
+  trajectory_msgs
   pluginlib
+  quadruped_interfaces
 )
 
 pluginlib_export_plugin_description_file(controller_interface leg_controller_plugins.xml)

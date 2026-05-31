@@ -1,4 +1,5 @@
 #include "quadruped_leg_controller/leg_controller.hpp"
+#include <cstddef>
 #include <rclcpp_lifecycle/state.hpp>
 
 namespace leg_controller {
@@ -36,23 +37,26 @@ void LegController::mode_callback(
 }
 
 void LegController::swing_traj_callback(
-    const geometry_msgs::msg::PoseArray::SharedPtr msg) {
-  std::array<Eigen::Vector3d, 4> positions;
+    const trajectory_msgs::msg::MultiDOFJointTrajectory::SharedPtr msg) {
+  std::array<Eigen::Vector3d, 4> pos;
+  std::array<Eigen::Vector3d, 4> vel;
+  std::array<Eigen::Vector3d, 4> acc;
 
-  if (msg->poses.size() >= 4) {
-    for (int i = 0; i < 4; ++i) {
-      positions[i] =
-          Eigen::Vector3d(msg->poses[i].position.x, msg->poses[i].position.y,
-                          msg->poses[i].position.z);
+  if(msg->points.size()>=1){
+    if(msg->points.size()>1){
+      RCLCPP_WARN(this->get_node()->get_logger(),"Received Trajectory with %zu points, expected 1",msg->points.size());
+      return;
     }
-  } else {
-    positions.fill(Eigen::Vector3d::Zero());
-    RCLCPP_WARN(get_node()->get_logger(),
-                "Received PoseArray with %zu poses, expected 4",
-                msg->poses.size());
+    // At the moment only the first point will be used.
+    for(size_t i = 0; i < 4; ++i){
+      pos[i] = Eigen::Vector3d(msg->points[1].transforms[i].translation.x,msg->points[1].transforms[i].translation.y,msg->points[1].transforms[i].translation.z);
+      vel[i] = Eigen::Vector3d(msg->points[1].velocities[i].linear.x,msg->points[1].velocities[i].linear.y,msg->points[1].velocities[i].linear.z);
+      acc[i] = Eigen::Vector3d(msg->points[1].accelerations[i].linear.x,msg->points[1].accelerations[i].linear.y,msg->points[1].accelerations[i].linear.z);
+    }
+    swing_traj_pos_buffer_.writeFromNonRT(pos);
+    swing_traj_vel_buffer_.writeFromNonRT(vel);
+    swing_traj_acc_buffer_.writeFromNonRT(acc);
   }
-
-  swing_traj_buffer_.writeFromNonRT(positions);
 }
 
-} // namespace leg_controller
+} 

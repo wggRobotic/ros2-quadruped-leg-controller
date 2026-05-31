@@ -1,6 +1,6 @@
-#ifndef LEG_CONTROLLER_HPP_
-#define LEG_CONTROLLER_HPP_
+#pragma once
 
+#include "trajectory_msgs/msg/multi_dof_joint_trajectory.hpp"
 #include <rclcpp/rclcpp.hpp>
 #include <controller_interface/controller_interface.hpp>
 #include <hardware_interface/types/hardware_interface_type_values.hpp>
@@ -10,6 +10,7 @@
 #include <quadruped_interfaces/msg/leg_forces.hpp> 
 #include <quadruped_interfaces/msg/leg_modes.hpp>
 #include <geometry_msgs/msg/pose_array.hpp>  
+#include <trajectory_msgs/msg/multi_dof_joint_trajectory_point.hpp>
 
 #include <Eigen/Dense>
 #include <vector>
@@ -53,12 +54,14 @@ private:
   // ROS2 subscriptions
   rclcpp::Subscription<quadruped_interfaces::msg::LegForces>::SharedPtr grf_subscriber_;
   rclcpp::Subscription<quadruped_interfaces::msg::LegModes>::SharedPtr mode_subscriber_;
-  rclcpp::Subscription<geometry_msgs::msg::PoseArray>::SharedPtr swing_traj_subscriber_;
+  rclcpp::Subscription<trajectory_msgs::msg::MultiDOFJointTrajectory>::SharedPtr swing_traj_subscriber_;
   
   // Realtime buffers
   realtime_tools::RealtimeBuffer<std::array<Eigen::Vector3d, 4>> grf_buffer_;
   realtime_tools::RealtimeBuffer<std::array<ControlMode, 4>> mode_buffer_;
-  realtime_tools::RealtimeBuffer<std::array<Eigen::Vector3d, 4>> swing_traj_buffer_;
+  realtime_tools::RealtimeBuffer<std::array<Eigen::Vector3d, 4>> swing_traj_pos_buffer_;
+  realtime_tools::RealtimeBuffer<std::array<Eigen::Vector3d, 4>> swing_traj_vel_buffer_;
+  realtime_tools::RealtimeBuffer<std::array<Eigen::Vector3d, 4>> swing_traj_acc_buffer_;
   
   // Controller parameters
   double natural_frequency_;
@@ -96,7 +99,7 @@ private:
   // Callbacks
   void grf_callback(const quadruped_interfaces::msg::LegForces::SharedPtr msg);
   void mode_callback(const quadruped_interfaces::msg::LegModes::SharedPtr msg);
-  void swing_traj_callback(const geometry_msgs::msg::PoseArray::SharedPtr msg);
+  void swing_traj_callback(const trajectory_msgs::msg::MultiDOFJointTrajectory::SharedPtr msg);
   
   // Helper methods
   double get_joint_position(const std::string& joint_name) const;
@@ -105,5 +108,3 @@ private:
 };
 
 } // namespace leg_controller
-
-#endif // LEG_CONTROLLER_HPP_

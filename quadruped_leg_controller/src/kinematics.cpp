@@ -4,8 +4,6 @@
 
 namespace leg_controller {
 
-
-
 Eigen::Matrix3d Rx(double q) {
   double c = std::cos(q);
   double s = std::sin(q);

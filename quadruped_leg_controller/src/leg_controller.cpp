@@ -9,37 +9,6 @@ LegController::LegController()
       swing_kp_base_(Eigen::Vector3d(3000.0, 3000.0, 3000.0)),
       swing_kd_base_(Eigen::Vector3d(30.0, 30.0, 30.0)) {}
 
-controller_interface::InterfaceConfiguration
-LegController::command_interface_configuration() const {
-  controller_interface::InterfaceConfiguration config;
-  config.type = controller_interface::interface_configuration_type::INDIVIDUAL;
-
-  for (const auto &leg : legs_) {
-    for (const auto &joint_name : leg.joint_names) {
-      config.names.push_back(joint_name + "/" +
-                             hardware_interface::HW_IF_EFFORT);
-    }
-  }
-
-  return config;
-}
-
-controller_interface::InterfaceConfiguration
-LegController::state_interface_configuration() const {
-  controller_interface::InterfaceConfiguration config;
-  config.type = controller_interface::interface_configuration_type::INDIVIDUAL;
-
-  for (const auto &leg : legs_) {
-    for (const auto &joint_name : leg.joint_names) {
-      config.names.push_back(joint_name + "/" +
-                             hardware_interface::HW_IF_POSITION);
-      config.names.push_back(joint_name + "/" +
-                             hardware_interface::HW_IF_VELOCITY);
-    }
-  }
-
-  return config;
-}
 
 // ===== LIFECYCLE METHODEN =====
 
@@ -210,7 +179,7 @@ LegController::on_configure(const rclcpp_lifecycle::State &) {
 
   // NEUER Subscriber für externe Trajektorien
   swing_traj_subscriber_ =
-      node->create_subscription<geometry_msgs::msg::PoseArray>(
+      node->create_subscription<trajectory_msgs::msg::MultiDOFJointTrajectory>(
           "foot_contacts/mpc", 10,
           std::bind(&LegController::swing_traj_callback, this,
                     std::placeholders::_1));
@@ -257,7 +226,7 @@ LegController::on_activate(const rclcpp_lifecycle::State &) {
 
   grf_buffer_.initRT(zero_grf);
   mode_buffer_.initRT(swing_modes);
-  swing_traj_buffer_.initRT(zero_traj);
+  swing_traj_pos_buffer_.initRT(zero_traj);
 
   RCLCPP_INFO(get_node()->get_logger(), "Leg Controller activated");
   return controller_interface::CallbackReturn::SUCCESS;
@@ -300,7 +269,7 @@ LegController::update(const rclcpp::Time & /*time*/,
       Eigen::Matrix3d Lambda = calculate_effective_mass(leg, J);
 
       // Get swing reference from external trajectory
-      auto external_traj = *swing_traj_buffer_.readFromRT();
+      auto external_traj = *swing_traj_pos_buffer_.readFromRT();
       Eigen::Vector3d ref_pos = external_traj[leg_idx];
       Eigen::Vector3d ref_vel =
           Eigen::Vector3d::Zero(); // Keine Geschwindigkeit

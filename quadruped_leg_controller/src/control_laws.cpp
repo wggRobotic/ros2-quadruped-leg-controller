@@ -7,7 +7,8 @@ Eigen::Vector3d LegController::calculate_swing_torque(
     const LegConfig &leg, const Eigen::Vector3d &joint_positions,
     const Eigen::Vector3d &joint_velocities,
     const Eigen::Vector3d &ref_position, const Eigen::Vector3d &ref_velocity,
-    const Eigen::Matrix3d &effective_mass) const {
+    const Eigen::Matrix3d &effective_mass
+  ) const {
   Eigen::Matrix3d J = calculate_jacobian(leg, joint_positions);
 
   Eigen::Vector3d current_position = forward_kinematics(leg, joint_positions);
@@ -29,6 +30,7 @@ Eigen::Vector3d LegController::calculate_swing_torque(
   Eigen::Vector3d force =
       Kp.asDiagonal() * pos_error + Kd.asDiagonal() * vel_error;
 
+  
   // Convert to joint torques
   Eigen::Vector3d tau = J.transpose() * force;
 
@@ -38,14 +40,16 @@ Eigen::Vector3d LegController::calculate_swing_torque(
 Eigen::Vector3d LegController::calculate_stance_torque(
     const LegConfig &leg, const Eigen::Vector3d &joint_positions,
     const Eigen::Vector3d &grf_force,
-    const Eigen::Matrix3d &body_rotation) const {
+    const Eigen::Matrix3d &body_rotation
+  ) const {
   Eigen::Matrix3d J = calculate_jacobian(leg, joint_positions);
   Eigen::Vector3d force_body = body_rotation.transpose() * grf_force;
   return J.transpose() * force_body;
 }
 
 Eigen::Matrix3d LegController::calculate_effective_mass(
-    const LegConfig & /*leg*/, const Eigen::Matrix3d &jacobian) const {
+    const LegConfig & /*leg*/, const Eigen::Matrix3d &jacobian
+  ) const {
   // Simplified effective mass calculation
   Eigen::Vector3d joint_inertias(0.1, 0.2, 0.1);
 
